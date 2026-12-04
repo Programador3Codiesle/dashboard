@@ -7,6 +7,7 @@ import { User, Monitor, HelpCircle, FileText, MessageCircle, Loader2, Building2,
 import { useAuth } from "@/core/auth/hooks/useAuth";
 import { OptimizedTextarea } from "@/components/shared/ui/OptimizedTextarea";
 import { resolveTicketPublicFileUrl } from "@/config/public-env";
+import { EnlaceAdjuntoTicket } from "@/modules/tickets/components/EnlaceAdjuntoTicket";
 
 export default function ResponderTicketModal({
     open,
@@ -120,15 +121,11 @@ export default function ResponderTicketModal({
                         {displayData?.archivoUrl && archivoHref && (
                             <div className="pt-2 border-t border-gray-200 mt-2">
                                 <p className="text-sm font-bold text-gray-900 mb-1">Archivo adjunto</p>
-                                <a
+                                <EnlaceAdjuntoTicket
                                     href={archivoHref}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
+                                    nombre={displayData.archivoUrl}
                                     className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white text-sm brand-text border brand-border hover:brand-bg-light transition-colors"
-                                >
-                                    <FileText size={14} />
-                                    <span className="truncate max-w-[min(220px,calc(100vw-8rem))]">{displayData.archivoUrl.split("/").pop()}</span>
-                                </a>
+                                />
                             </div>
                         )}
 

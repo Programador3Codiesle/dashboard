@@ -1,7 +1,7 @@
 'use client';
 
 import Modal from '@/components/shared/ui/Modal';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTicketsActions } from '@/modules/tickets/hooks/useTicketsActions';
 import { CrearTicketDTO } from '@/modules/tickets/types';
 import { useToast } from '@/components/shared/ui/ToastContext';
@@ -12,6 +12,7 @@ import {
   TICKETS_TIPOS_SOPORTE,
   sedesTicketsDisponibles,
 } from '@/modules/tickets/constants';
+import { alertaAdjuntoTicket } from '@/modules/tickets/utils/adjunto-ticket';
 
 export default function NuevoTicketModal({
   open,
@@ -31,10 +32,24 @@ export default function NuevoTicketModal({
   });
   const [archivo, setArchivo] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
+  const archivoInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (open) return;
+    setArchivo(null);
+    if (archivoInputRef.current) archivoInputRef.current.value = '';
+  }, [open]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.tipoSoporte || !form.descripcion || !form.sede) return;
+    if (archivo) {
+      const alerta = alertaAdjuntoTicket(archivo);
+      if (alerta) {
+        showError(alerta);
+        return;
+      }
+    }
     setLoading(true);
 
     try {
@@ -177,9 +192,25 @@ export default function NuevoTicketModal({
           <label className={labelClass}>Adjuntar archivo (opcional)</label>
           <div className="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-xl hover:bg-gray-50 transition-colors cursor-pointer relative">
             <input
+              ref={archivoInputRef}
               type="file"
+              accept=".png,.jpg,.jpeg,.pdf,.xls,.xlsx"
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-              onChange={(e) => setArchivo(e.target.files?.[0] || null)}
+              onChange={(e) => {
+                const elegido = e.target.files?.[0] ?? null;
+                if (!elegido) {
+                  setArchivo(null);
+                  return;
+                }
+                const alerta = alertaAdjuntoTicket(elegido);
+                if (alerta) {
+                  showError(alerta);
+                  e.target.value = '';
+                  setArchivo(null);
+                  return;
+                }
+                setArchivo(elegido);
+              }}
             />
             <div className="space-y-1 text-center">
               {archivo ? (
@@ -190,6 +221,9 @@ export default function NuevoTicketModal({
                     onClick={(e) => {
                       e.preventDefault();
                       setArchivo(null);
+                      if (archivoInputRef.current) {
+                        archivoInputRef.current.value = '';
+                      }
                     }}
                     className="ml-2 text-gray-400 hover:text-red-500"
                   >
@@ -205,7 +239,9 @@ export default function NuevoTicketModal({
                     </span>
                     <p className="pl-1">o arrástralo aquí</p>
                   </div>
-                  <p className="text-xs text-gray-500">PNG, JPG, PDF hasta 5MB</p>
+                  <p className="text-xs text-gray-500">
+                    PNG, JPG, PDF o Excel hasta 5 MB
+                  </p>
                 </>
               )}
             </div>

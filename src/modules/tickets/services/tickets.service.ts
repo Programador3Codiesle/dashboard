@@ -126,19 +126,22 @@ export const ticketsService = {
 
     const json = (await resp.json()) as {
       status?: boolean;
-      message?: string;
+      message?: string | string[];
       url?: string;
     };
+    const message = Array.isArray(json.message)
+      ? json.message.join(" ")
+      : json.message;
 
     if (!resp.ok) {
       throw new Error(
-        json.message || `No se pudo subir el archivo (${resp.status})`,
+        message || `No se pudo subir el archivo (${resp.status})`,
       );
     }
 
     return {
       status: !!json.status,
-      message: json.message,
+      message,
       url: json.url,
     };
   },

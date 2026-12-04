@@ -22,6 +22,7 @@ import {
   splitRespuestasTicket,
   ticketAdjuntoKind,
 } from "@/modules/tickets/utils/ticket-detalle";
+import { EnlaceAdjuntoTicket } from "@/modules/tickets/components/EnlaceAdjuntoTicket";
 
 function estadoLabel(estado: string | undefined): string {
   const v = (estado || "").toLowerCase();
@@ -145,17 +146,11 @@ export default function VerTicketModal({
             {display.archivoUrl && archivoHref ? (
               <div className="pt-2 border-t border-gray-200 space-y-2">
                 <p className="text-sm font-bold text-gray-900">Adjuntos</p>
-                <a
+                <EnlaceAdjuntoTicket
                   href={archivoHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  nombre={display.archivoUrl}
                   className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white text-sm brand-text border brand-border hover:brand-bg-light transition-colors"
-                >
-                  <FileText size={14} />
-                  <span className="truncate max-w-[min(280px,calc(100vw-8rem))]">
-                    {display.archivoUrl.split("/").pop()}
-                  </span>
-                </a>
+                />
                 {adjuntoKind === "image" ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
