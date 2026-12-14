@@ -30,13 +30,19 @@ import {
   urgenciaLabel,
 } from '@/modules/mantenimiento/shared/constants/labels';
 import { MTTO_CORRECTIVO_SUBMENU_ID } from '@/utils/constants';
-import { getApiPublicUrl } from '@/config/public-env';
+import { getApiBaseUrl } from '@/config/public-env';
 
 const PAGE_SIZE = 10;
 
 function solicitudImgUrl(name: string | null | undefined) {
-  if (!name) return null;
-  return `${getApiPublicUrl()}/mantenimiento/solicitudes/${encodeURIComponent(String(name))}`;
+  const archivo = name?.trim();
+  if (!archivo) return null;
+  const params = new URLSearchParams({ file: archivo });
+  return `${getApiBaseUrl()}/mantenimiento/imagen-solicitud?${params.toString()}`;
+}
+
+function esVideoSolicitud(name: string) {
+  return /\.(mp4|webm|mov|avi)$/i.test(name);
 }
 
 function EvidenciaImg({
@@ -47,25 +53,42 @@ function EvidenciaImg({
   filename: string | null | undefined;
 }) {
   const url = solicitudImgUrl(filename);
+  const video = filename ? esVideoSolicitud(filename) : false;
   return (
     <div className="rounded-xl border border-gray-100 bg-gray-50 p-3">
       <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-gray-500">
         {label}
       </p>
       {url ? (
-        <a href={url} target="_blank" rel="noreferrer" className="block">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={url}
-            alt={label}
-            loading="lazy"
-            decoding="async"
-            className="max-h-40 w-full rounded-lg object-contain bg-white"
-          />
-          <span className="mt-1 inline-block text-xs text-[var(--color-info)] underline">
-            Abrir imagen
-          </span>
-        </a>
+        <div>
+          {video ? (
+            <video
+              src={url}
+              controls
+              preload="metadata"
+              className="max-h-40 w-full rounded-lg bg-black"
+            />
+          ) : (
+            <a href={url} target="_blank" rel="noreferrer" className="block">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={url}
+                alt={label}
+                loading="lazy"
+                decoding="async"
+                className="max-h-40 w-full rounded-lg object-contain bg-white"
+              />
+            </a>
+          )}
+          <a
+            href={url}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-1 inline-block text-xs text-[var(--color-info)] underline"
+          >
+            {video ? 'Abrir video' : 'Abrir imagen'}
+          </a>
+        </div>
       ) : (
         <p className="text-xs text-gray-500">Sin imagen</p>
       )}
