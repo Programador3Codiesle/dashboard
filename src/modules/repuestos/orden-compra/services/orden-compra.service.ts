@@ -19,6 +19,11 @@ export type OrdenCompraItem = {
   vendedor: string | null;
   ultimaCompra: string | null;
   ultimaVenta: string | null;
+  autorizacionCantidad: string | null;
+  autorizacionCostoTotal: string | null;
+  autorizacionCostoUnitario: string | null;
+  autorizacionDisponibilidad: string | null;
+  autorizacionMovimiento: string | null;
   giron: number;
   chevropartes: number;
   barranca: number;

@@ -22,6 +22,13 @@ function hoyISO() {
   return new Date().toISOString().slice(0, 10);
 }
 
+function fechaCorta(value: string | null | undefined) {
+  if (!value) return '';
+  return String(value).slice(0, 10);
+}
+
+const COLUMNAS_OC = 26;
+
 function inicioMesISO() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
@@ -96,14 +103,32 @@ export function OrdenCompraGestion() {
   const exportarExcel = async () => {
     const XLSX = await getXlsx();
     const rows = items.map((i) => ({
-      Fecha: i.fechaOc,
+      'Fecha orden': fechaCorta(i.fechaOc),
       Bodega: i.bodega,
-      Orden: i.numeroOc,
+      'N° orden': i.numeroOc,
       Autorizado: i.autorizadoLabel,
+      Notas: i.notas ?? '',
       Codigo: i.codigo,
       Repuesto: i.repuesto,
       Cantidad: i.cantidad,
+      'Costo und': i.costoUnitario,
       'Costo total': i.costoTotal,
+      Tipo: i.tipo ?? '',
+      Vendedor: i.vendedor ?? '',
+      'Ultima compra': fechaCorta(i.ultimaCompra),
+      'Ultima venta': fechaCorta(i.ultimaVenta),
+      'Aut. cantidad': i.autorizacionCantidad ?? '',
+      'Aut. costo total': i.autorizacionCostoTotal ?? '',
+      'Aut. costo und': i.autorizacionCostoUnitario ?? '',
+      'Aut. disponibilidad': i.autorizacionDisponibilidad ?? '',
+      'Aut. movimiento': i.autorizacionMovimiento ?? '',
+      Giron: i.giron,
+      Chevropartes: i.chevropartes,
+      Barranca: i.barranca,
+      Rosita: i.rosita,
+      'Villa del Rosario': i.villa,
+      'Dieselco Cucuta': i.solochevrolet,
+      'Stock seguridad': i.stockSeguridad,
     }));
     const ws = XLSX.utils.json_to_sheet(rows);
     const wb = XLSX.utils.book_new();
@@ -198,26 +223,26 @@ export function OrdenCompraGestion() {
       </div>
 
       <div data-testid="repuestos-oc-table" className="app-table-scroll">
-        <table className="w-full min-w-[1800px] text-[11px]">
+        <table className="w-full min-w-[2800px] text-[11px]">
           <thead className="bg-gray-50 sticky top-0">
             <tr>
-              {['Fecha', 'Bodega', 'N° OC', 'Auth', 'Notas', 'Código', 'Repuesto', 'Cant', 'Costo und', 'Costo total', 'Girón', 'Chevropartes', 'Barranca', 'Rosita', 'Villa', 'Dieselco Cúcuta', 'Stock seg.'].map((h) => (
+              {['Fecha orden', 'Bodega', 'N° orden', 'Autorizado', 'Notas', 'Código', 'Repuesto', 'Cantidad', 'Costo und', 'Costo total', 'Tipo', 'Vendedor', 'Última compra', 'Última venta', 'Aut. cantidad', 'Aut. costo total', 'Aut. costo und', 'Aut. disponibilidad', 'Aut. movimiento', 'Girón', 'Chevropartes', 'Barranca', 'Rosita', 'Villa del Rosario', 'Diéselco Cúcuta', 'Stock seguridad'].map((h) => (
                 <th key={h} className="px-1 py-2 whitespace-nowrap">{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {isLoading ? (
-              <tr><td colSpan={17} className="py-8 text-center">Cargando...</td></tr>
+              <tr><td colSpan={COLUMNAS_OC} className="py-8 text-center">Cargando...</td></tr>
             ) : items.length === 0 ? (
-              <tr><td colSpan={17} className="py-8 text-center">Sin datos</td></tr>
+              <tr><td colSpan={COLUMNAS_OC} className="py-8 text-center">Sin datos</td></tr>
             ) : (
               paginatedItems.map((item, i) => {
                 const identityKey = `${item.numeroOc}-${item.codigo}`;
                 const rowKey = `${identityKey}-${inicio + i}`;
                 return (
                   <tr key={rowKey} className={`border-t ${rowClass(item)}`}>
-                    <td className="px-1 py-1">{String(item.fechaOc).slice(0, 10)}</td>
+                    <td className="px-1 py-1">{fechaCorta(item.fechaOc)}</td>
                     <td className="px-1 py-1 text-center">{item.bodega}</td>
                     <td className="px-1 py-1 text-center">{item.numeroOc}</td>
                     <td className="px-1 py-1 text-center">
@@ -237,6 +262,15 @@ export function OrdenCompraGestion() {
                     <td className="px-1 py-1 text-center">{item.cantidad}</td>
                     <td className="px-1 py-1 text-right">{item.costoUnitario.toFixed(2)}</td>
                     <td className="px-1 py-1 text-right">{item.costoTotal.toFixed(2)}</td>
+                    <td className="px-1 py-1 text-center">{item.tipo}</td>
+                    <td className="px-1 py-1">{item.vendedor}</td>
+                    <td className="px-1 py-1 text-center">{fechaCorta(item.ultimaCompra)}</td>
+                    <td className="px-1 py-1 text-center">{fechaCorta(item.ultimaVenta)}</td>
+                    <td className="px-1 py-1 text-center">{item.autorizacionCantidad}</td>
+                    <td className="px-1 py-1 text-center">{item.autorizacionCostoTotal}</td>
+                    <td className="px-1 py-1 text-center">{item.autorizacionCostoUnitario}</td>
+                    <td className="px-1 py-1 text-center">{item.autorizacionDisponibilidad}</td>
+                    <td className="px-1 py-1 text-center">{item.autorizacionMovimiento}</td>
                     <td className="px-1 py-1 text-center">{item.giron}</td>
                     <td className="px-1 py-1 text-center">{item.chevropartes}</td>
                     <td className="px-1 py-1 text-center">{item.barranca}</td>
