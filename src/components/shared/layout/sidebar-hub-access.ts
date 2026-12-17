@@ -4,6 +4,7 @@ import { CHECKLIST_HUB_NAV } from "@/modules/checklist/hub/nav";
 import { CONTACT_CENTER_HUB_NAV } from "@/modules/contact-center/hub/nav";
 import { COTIZAR_HUB_NAV } from "@/modules/cotizar/hub/nav";
 import { ENCUESTAS_HUB_NAV } from "@/modules/encuestas/hub/nav";
+import { GARANTIAS_HUB_NAV } from "@/modules/garantias/hub/nav";
 import { INFORMES_CONTACT_CENTER_HUB_NAV } from "@/modules/informes/contact-center/hub/nav";
 import { GESTION_HUMANA_HUB_NAV } from "@/modules/informes/gestion-humana/hub/nav";
 import { INFORMES_ROOT_HUB_NAV } from "@/modules/informes/hub/root-nav";
@@ -44,6 +45,7 @@ export const SIDEBAR_HUB_ACCESS: Record<string, { items: HubNavItem[]; filter: H
   "/dashboard/encuestas": { items: ENCUESTAS_HUB_NAV, filter: CODIESEL_SUBMENU },
   "/dashboard/auditoria": { items: AUDITORIA_HUB_NAV, filter: CODIESEL_SUBMENU },
   "/dashboard/mantenimiento": { items: MANTENIMIENTO_HUB_NAV, filter: CODIESEL_SUBMENU },
+  "/dashboard/garantias": { items: GARANTIAS_HUB_NAV, filter: SUBMENU },
 };
 
 /** Hubs de segundo nivel (Informes → Postventa / Gestión Humana). */

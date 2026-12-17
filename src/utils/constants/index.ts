@@ -14,6 +14,7 @@ import {
   BarChart3,
   ClipboardList,
   ShieldCheck,
+  Shield,
   HardHat,
   Store,
   type LucideIcon,
@@ -85,6 +86,7 @@ export const ROUTES: SidebarRoute[] = [
   { path: "/dashboard/encuestas", name: "Encuestas", icon: ClipboardList },
   { path: "/dashboard/auditoria", name: "Auditoría", icon: ShieldCheck },
   { path: "/dashboard/mantenimiento", name: "Mantenimiento", icon: HardHat },
+  { path: "/dashboard/garantias", name: "Garantías", icon: Shield },
 ];
 
 export const MENU_ID_BY_ROUTE: Record<string, number> = {
@@ -103,6 +105,7 @@ export const MENU_ID_BY_ROUTE: Record<string, number> = {
   "/dashboard/encuestas": 7,
   "/dashboard/auditoria": 49,
   "/dashboard/mantenimiento": 41,
+  "/dashboard/garantias": 8,
 };
 
 /** Menú Taller (id_menu = 4) */
@@ -286,6 +289,12 @@ export const INFORMES_POSTVENTA_SUBMENU_ID = 137 as const;
 
 /** Submenú Informes QR taller (Informes, id_menu = 5) — solo Codiesel */
 export const INFORME_QR_TALLER_SUBMENU_ID = 74;
+
+/** Menú Garantías (id_menu = 8). El perfil Garantías es el 11. */
+export const GARANTIAS_MENU_ID = 8 as const;
+
+/** Submenú Filtro vin campañas (Garantías, id_menu = 8). Perfiles 11 y 20. */
+export const FILTRO_VIN_CAMPANAS_SUBMENU_ID = 198;
 
 /** Menú Administración (id_menu = 11) — multiempresa */
 export const ADMINISTRACION_MENU_ID = 11 as const;
