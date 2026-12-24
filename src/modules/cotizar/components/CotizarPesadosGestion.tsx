@@ -9,6 +9,12 @@ import { cotizadorPesadosService } from "@/modules/cotizador/services/cotizador-
 import { useToast } from "@/components/shared/ui/ToastContext";
 import { getErrorMessage } from "@/modules/cotizar/utils/get-error-message";
 import { PageTitleRow } from '@/components/shared/layout/PageTitleRow';
+import {
+  mensajeCampoBigIntInvalido,
+  mensajeCamposCotizacionConFormatoInvalido,
+  mensajeCamposCotizacionInvalidos,
+} from "@/modules/cotizar/utils/campos-numericos-cotizacion";
+import { AlertaCamposNumericosCotizacion } from "@/modules/cotizar/components/AlertaCamposNumericosCotizacion";
 
 export function CotizarPesadosGestion() {
   const [placaBusqueda, setPlacaBusqueda] = useState("");
@@ -17,14 +23,32 @@ export function CotizarPesadosGestion() {
   const [revisionSeleccionada, setRevisionSeleccionada] = useState<number | null>(null);
   const [yearModel, setYearModel] = useState<number | null>(null);
   const [comentarios, setComentarios] = useState<string>("");
-  const [telefonoCliente, setTelefonoCliente] = useState<string>("");
-  const [emailCliente, setEmailCliente] = useState<string>("");
+  const [telefonoCliente, setTelefonoCliente] = useState<string | null>(null);
+  const [emailCliente, setEmailCliente] = useState<string | null>(null);
   const [kmCliente, setKmCliente] = useState<string>("");
   const [grupoSeleccionado, setGrupoSeleccionado] = useState<"ACDelco" | "GM" | null>(null);
+  const [alertaCamposNumericos, setAlertaCamposNumericos] = useState<string | null>(
+    null,
+  );
+  const [alertaCargaCerrada, setAlertaCargaCerrada] = useState(false);
 
   const { showSuccess, showError } = useToast();
 
   const { info, loading: loadingInfo, error: errorInfo } = usePesadosInfoClient(placaConsultada);
+
+  const telefonoMostrado =
+    telefonoCliente ?? (info?.vehiculo?.celular?.toString().trim() ?? "");
+  const emailMostrado =
+    emailCliente ?? (info?.vehiculo?.mail?.toString().trim() ?? "");
+  const mensajeFormatoCarga = info?.vehiculo
+    ? mensajeCamposCotizacionConFormatoInvalido({
+        nitCliente: info.vehiculo.nit,
+        telfCliente: telefonoMostrado,
+      })
+    : null;
+  const alertaVisible =
+    alertaCamposNumericos ??
+    (!alertaCargaCerrada ? mensajeFormatoCarga : null);
 
   const { mantenimiento, loading: loadingMtto, refetch: refetchMtto } = useMantenimientoPesados({
     clase: info?.vehiculo?.clase ?? null,
@@ -43,6 +67,10 @@ export function CotizarPesadosGestion() {
     setRevisionSeleccionada(null);
     setYearModel(null);
     setGrupoSeleccionado(null);
+    setTelefonoCliente(null);
+    setEmailCliente(null);
+    setAlertaCamposNumericos(null);
+    setAlertaCargaCerrada(false);
   };
 
   const handleSeleccionarBodega = (value: string) => {
@@ -84,11 +112,20 @@ export function CotizarPesadosGestion() {
       }
 
       const kmClienteNumber = Number(kmCliente || vehiculo.kilometraje);
+      const telefonoGuardar = telefonoMostrado || vehiculo.celular || null;
+      const mensajeCampos = mensajeCamposCotizacionInvalidos({
+        nitCliente: vehiculo.nit,
+        telfCliente: telefonoGuardar,
+      });
+      if (mensajeCampos) {
+        setAlertaCamposNumericos(mensajeCampos);
+        throw new Error(mensajeCampos);
+      }
 
       const general = {
         nombreCliente: vehiculo.cliente,
         nitCliente: vehiculo.nit,
-        telfCliente: telefonoCliente || vehiculo.celular || null,
+        telfCliente: telefonoGuardar,
         placa: vehiculo.placa,
         clase: vehiculo.clase,
         descripcion: vehiculo.descripcion,
@@ -98,7 +135,7 @@ export function CotizarPesadosGestion() {
         kilometraje_cliente: Number.isNaN(kmClienteNumber) ? vehiculo.kilometraje : kmClienteNumber,
         bodega: bodegaSeleccionada,
         revision: revisionSeleccionada,
-        emailCliente: emailCliente || vehiculo.mail || null,
+        emailCliente: emailMostrado || vehiculo.mail || null,
         usuario: 0,
         observaciones: comentarios || null,
         estado: 0,
@@ -133,7 +170,15 @@ export function CotizarPesadosGestion() {
       showSuccess(`Cotización de pesados guardada correctamente (ID #${data.idCotizacion}).`);
     },
     onError: (error: unknown) => {
-      showError(getErrorMessage(error, "No se pudo guardar la cotización de pesados."));
+      const mensaje = getErrorMessage(
+        error,
+        "No se pudo guardar la cotización de pesados.",
+      );
+      if (mensaje.includes("actualice el dato en el DMS")) {
+        setAlertaCamposNumericos(mensaje);
+        return;
+      }
+      showError(mensaje);
     },
   });
 
@@ -279,16 +324,27 @@ export function CotizarPesadosGestion() {
           {/* Datos adicionales de contacto */}
           <div className="app-form-grid-3 pt-4 border-t border-gray-100">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label
+                className="block text-sm font-medium text-gray-700 mb-1"
+                htmlFor="cotizar-pesados-telefono"
+              >
                 Teléfono cliente
               </label>
               <input
+                id="cotizar-pesados-telefono"
                 type="tel"
+                inputMode="numeric"
                 className="block w-full border border-gray-300 rounded-xl p-2.5 text-sm bg-white focus:ring-1 focus:ring-(--color-primary) focus:border-(--color-primary) outline-none transition-all"
-                value={telefonoCliente}
+                value={telefonoMostrado}
                 onChange={(e) => setTelefonoCliente(e.target.value)}
                 placeholder={info.vehiculo?.celular || "Celular"}
               />
+              {telefonoMostrado.trim() !== "" &&
+              mensajeCampoBigIntInvalido(telefonoMostrado, "El teléfono del cliente") ? (
+                <p className="mt-1 text-sm text-red-500">
+                  {mensajeCampoBigIntInvalido(telefonoMostrado, "El teléfono del cliente")}
+                </p>
+              ) : null}
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -297,7 +353,7 @@ export function CotizarPesadosGestion() {
               <input
                 type="email"
                 className="block w-full border border-gray-300 rounded-xl p-2.5 text-sm bg-white focus:ring-1 focus:ring-(--color-primary) focus:border-(--color-primary) outline-none transition-all"
-                value={emailCliente}
+                value={emailMostrado}
                 onChange={(e) => setEmailCliente(e.target.value)}
                 placeholder={info.vehiculo?.mail || "correo@cliente.com"}
               />
@@ -447,6 +503,16 @@ export function CotizarPesadosGestion() {
         <div className="text-sm text-red-500">
           {errorInfo}
         </div>
+      )}
+
+      {alertaVisible && (
+        <AlertaCamposNumericosCotizacion
+          mensaje={alertaVisible}
+          onClose={() => {
+            setAlertaCamposNumericos(null);
+            setAlertaCargaCerrada(true);
+          }}
+        />
       )}
     </div>
   );

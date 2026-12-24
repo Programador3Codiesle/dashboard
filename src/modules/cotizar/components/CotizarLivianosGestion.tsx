@@ -32,6 +32,12 @@ import {
   MSG_MO_MANTENIMIENTO,
   type AlertaChecklistLivianos,
 } from "@/modules/cotizar/utils/cotizar-livianos-checklist";
+import {
+  mensajeCampoBigIntInvalido,
+  mensajeCamposCotizacionConFormatoInvalido,
+  mensajeCamposCotizacionInvalidos,
+} from "@/modules/cotizar/utils/campos-numericos-cotizacion";
+import { AlertaCamposNumericosCotizacion } from "@/modules/cotizar/components/AlertaCamposNumericosCotizacion";
 
 const MENSAJE_PLACA_NO_REGISTRADA =
   "No se encontró información para la placa ingresada.";
@@ -84,6 +90,9 @@ export function CotizarLivianosGestion() {
   const [adicionalModalLoading, setAdicionalModalLoading] = useState(false);
   const [alertaChecklist, setAlertaChecklist] =
     useState<AlertaChecklistLivianos | null>(null);
+  const [alertaCamposNumericos, setAlertaCamposNumericos] = useState<string | null>(
+    null,
+  );
 
   const { user } = useAuth();
 
@@ -142,10 +151,18 @@ export function CotizarLivianosGestion() {
     if (!placaConsultada || !hayVehiculo) {
       setTelefonoCliente("");
       setEmailCliente("");
+      setAlertaCamposNumericos(null);
       return;
     }
-    setTelefonoCliente(celularVehiculo?.toString().trim() ?? "");
+    const telefonoInicial = celularVehiculo?.toString().trim() ?? "";
+    setTelefonoCliente(telefonoInicial);
     setEmailCliente(mailVehiculo?.toString().trim() ?? "");
+    setAlertaCamposNumericos(
+      mensajeCamposCotizacionConFormatoInvalido({
+        nitCliente: nitVehiculo,
+        telfCliente: telefonoInicial,
+      }),
+    );
   }, [placaConsultada, hayVehiculo, modoManual, celularVehiculo, mailVehiculo, nitVehiculo]);
 
   const limpiarFormularioCotizacion = useCallback(() => {
@@ -177,6 +194,7 @@ export function CotizarLivianosGestion() {
     setAdicionalRepuestosSeleccionados({});
     setAdicionalManoSeleccionados({});
     setAlertaChecklist(null);
+    setAlertaCamposNumericos(null);
   }, []);
 
   // Cuando cambia la empresa seleccionada en el dashboard, reseteamos el submódulo
@@ -560,6 +578,17 @@ export function CotizarLivianosGestion() {
         );
       }
 
+      const mensajeCampos = mensajeCamposCotizacionInvalidos({
+        nitCliente: modoManual ? nitManual.trim() || "0" : vehiculo!.nit,
+        telfCliente: modoManual
+          ? telefonoCliente.trim() || "0"
+          : telefonoCliente || vehiculo!.celular || null,
+      });
+      if (mensajeCampos) {
+        setAlertaCamposNumericos(mensajeCampos);
+        throw new Error(mensajeCampos);
+      }
+
       const kmClienteNumber = Number(
         kilometrajeCliente || (modoManual ? 0 : vehiculo?.kilometraje),
       );
@@ -671,7 +700,12 @@ export function CotizarLivianosGestion() {
       });
     },
     onError: (error: unknown) => {
-      showError(getErrorMessage(error, "No se pudo guardar la cotización."));
+      const mensaje = getErrorMessage(error, "No se pudo guardar la cotización.");
+      if (mensaje.includes("actualice el dato en el DMS")) {
+        setAlertaCamposNumericos(mensaje);
+        return;
+      }
+      showError(mensaje);
     },
   });
 
@@ -809,11 +843,18 @@ export function CotizarLivianosGestion() {
               <input
                 id="cotizar-livianos-nit"
                 type="text"
+                inputMode="numeric"
                 className="block w-full border border-gray-300 rounded-xl p-2.5 text-sm bg-white focus:ring-1 focus:ring-(--color-primary) focus:border-(--color-primary) outline-none transition-all"
                 value={nitManual}
                 onChange={(e) => setNitManual(e.target.value)}
                 placeholder="NIT o cédula"
               />
+              {mensajeCampoBigIntInvalido(nitManual.trim() || null, "El documento del cliente") &&
+              nitManual.trim() !== "" ? (
+                <p className="mt-1 text-sm text-red-500">
+                  {mensajeCampoBigIntInvalido(nitManual, "El documento del cliente")}
+                </p>
+              ) : null}
             </div>
             <div>
               <p className="text-gray-500">Placa</p>
@@ -974,16 +1015,27 @@ export function CotizarLivianosGestion() {
           {/* Datos adicionales de la cotización */}
           <div className="app-form-grid-3 pt-4 border-t border-gray-100">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label
+                className="block text-sm font-medium text-gray-700 mb-1"
+                htmlFor="cotizar-livianos-telefono"
+              >
                 Teléfono cliente
               </label>
               <input
+                id="cotizar-livianos-telefono"
                 type="tel"
+                inputMode="numeric"
                 className="block w-full border border-gray-300 rounded-xl p-2.5 text-sm bg-white focus:ring-1 focus:ring-(--color-primary) focus:border-(--color-primary) outline-none transition-all"
                 value={telefonoCliente}
                 onChange={(e) => setTelefonoCliente(e.target.value)}
                 placeholder={vehiculo?.celular || "Teléfono"}
               />
+              {telefonoCliente.trim() !== "" &&
+              mensajeCampoBigIntInvalido(telefonoCliente, "El teléfono del cliente") ? (
+                <p className="mt-1 text-sm text-red-500">
+                  {mensajeCampoBigIntInvalido(telefonoCliente, "El teléfono del cliente")}
+                </p>
+              ) : null}
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -1681,6 +1733,13 @@ export function CotizarLivianosGestion() {
             </div>
           </div>
         </div>
+      )}
+
+      {alertaCamposNumericos && (
+        <AlertaCamposNumericosCotizacion
+          mensaje={alertaCamposNumericos}
+          onClose={() => setAlertaCamposNumericos(null)}
+        />
       )}
     </div>
   );
