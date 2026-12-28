@@ -230,7 +230,6 @@ export const MOTIVOS_PERMISO: { value: string; label: string }[] = [
   },
   { value: 'Personal', label: 'Personal' },
   { value: 'Estudio', label: 'Estudio' },
-  { value: 'Dia de la familia', label: 'Día de la familia' },
   {
     value: 'Grado o matrimonio del trabajador',
     label: 'Grado o matrimonio del trabajador',
